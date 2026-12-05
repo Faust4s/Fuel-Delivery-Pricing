@@ -78,7 +78,7 @@ public class Validator {
         return new ValidationResult(id, null, code);
     }
 
-    static Optional<LocalDate> parseDate(String text) {
+    public static Optional<LocalDate> parseDate(String text) {
         for (DateTimeFormatter f : List.of(ISO, DMY)) {
             try {
                 return Optional.of(LocalDate.parse(text.trim(), f));

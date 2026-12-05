@@ -12,7 +12,7 @@ Answers are read from standard input, one per line: Task 2 VAT, then Task 2 exci
     printf "25\n0.52\n" | ./mvnw -q compile exec:java
 
 ## Parts done
-Task 1, Task 2.
+Task 1, Task 2, Bonus 1
 
 ## Dates
 Both formats (`YYYY-MM-DD`, `DD/MM/YYYY`) are parsed with a strict `DateTimeFormatter`, so impossible dates like 2023-02-30 give `INVALID_DATE`.

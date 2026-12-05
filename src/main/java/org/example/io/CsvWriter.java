@@ -1,5 +1,6 @@
 package org.example.io;
 
+import org.example.model.DateRangeSummary;
 import org.example.model.PricedOrder;
 import org.example.model.PriceResult;
 import org.example.validation.ValidationResult;
@@ -42,6 +43,15 @@ public class CsvWriter {
             String id = e.id() == null ? "" : e.id();
             lines.add(id + "," + e.error().name());
         }
+        write(file, lines);
+    }
+
+    public void writeDateRangeSummary(Path file, DateRangeSummary result) throws IOException {
+        List<String> lines = new ArrayList<>();
+        lines.add(NAME);
+        lines.add("ShipmentCount,MostExpensiveID,TotalVAT");
+        lines.add(result.count() + "," + result.mostExpensiveId() + ","
+                + result.totalVat().toPlainString());
         write(file, lines);
     }
 

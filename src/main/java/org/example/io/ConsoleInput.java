@@ -1,17 +1,21 @@
 package org.example.io;
 
+import org.example.validation.Validator;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.Optional;
 
 public class ConsoleInput {
 
     private final BufferedReader reader;
 
-    public  ConsoleInput(InputStream in){
+    public ConsoleInput(InputStream in) {
         this.reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
     }
 
@@ -33,6 +37,27 @@ public class ConsoleInput {
                 System.out.println("Error: value must not be negative.");
             } catch (NumberFormatException e) {
                 System.out.println("Error: please enter a number.");
+            }
+        }
+    }
+
+    public LocalDate readDate(String prompt, LocalDate notBefore) throws IOException {
+        while (true) {
+            System.out.print(prompt);
+            System.out.flush();
+
+            String line = reader.readLine();
+            if (line == null) {
+                return null;
+            }
+
+            Optional<LocalDate> date = Validator.parseDate(line);
+            if (date.isEmpty()) {
+                System.out.println("Error: invalid date. Use YYYY-MM-DD or DD/MM/YYYY.");
+            } else if (notBefore != null && date.get().isBefore(notBefore)) {
+                System.out.println("Error: end date must not be before start date.");
+            } else {
+                return date.get();
             }
         }
     }

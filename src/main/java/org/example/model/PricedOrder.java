@@ -1,3 +1,5 @@
 package org.example.model;
 
-public record PricedOrder(String id, PriceResult result) {}
+import java.time.LocalDate;
+
+public record PricedOrder(String id, LocalDate date, PriceResult result) {}
