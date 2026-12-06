@@ -10,8 +10,6 @@ On Windows: `mvnw.cmd -q compile exec:java`
 
 Answers are read from standard input, one per line, in this order: Task 2 VAT, Task 2 excise, Bonus 1 start date, Bonus 1 end date. Invalid answers are rejected and asked again.
 
-    printf "25\n0.52\n2024-01-01\n2024-01-31\n" | ./mvnw -q compile exec:java
-
 Output files are written to `output/`.
 
 ## Parts done
