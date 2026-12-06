@@ -1,7 +1,7 @@
-package org.example.pricing;
+package lt.fuelpricing.pricing;
 
-import org.example.model.ClientType;
-import org.example.model.FuelType;
+import lt.fuelpricing.model.ClientType;
+import lt.fuelpricing.model.FuelType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -50,10 +50,12 @@ public class Rates {
     }
 
     public BigDecimal discountRate(BigDecimal volume) {
-        if (volume.compareTo(BIG_DISCOUNT_LIMIT) > 0)
+        if (volume.compareTo(BIG_DISCOUNT_LIMIT) > 0) {
             return BIG_DISCOUNT;
-        if (volume.compareTo(MEDIUM_DISCOUNT_LIMIT) > 0)
+        }
+        if (volume.compareTo(MEDIUM_DISCOUNT_LIMIT) > 0) {
             return MEDIUM_DISCOUNT;
+        }
         return BigDecimal.ZERO;
     }
 
@@ -66,10 +68,12 @@ public class Rates {
     }
 
     public BigDecimal vatRate(ClientType client, LocalDate date) {
-        if (client == ClientType.EXEMPT)
+        if (client == ClientType.EXEMPT) {
             return BigDecimal.ZERO;
-        if (customPrivateVat != null)
+        }
+        if (customPrivateVat != null) {
             return customPrivateVat;
+        }
         return date.isBefore(VAT_CHANGE_DATE) ? VAT_BEFORE : VAT_AFTER;
     }
 }

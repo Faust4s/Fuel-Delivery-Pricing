@@ -1,20 +1,22 @@
-package org.example;
+package lt.fuelpricing;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.example.model.DateRangeSummary;
-import org.example.io.ConsoleInput;
-import org.example.io.CsvWriter;
-import org.example.io.FileHandler;
-import org.example.pricing.DateRangeReport;
-import org.example.model.FuelOrder;
-import org.example.model.PricedOrder;
-import org.example.pricing.PriceCalculator;
-import org.example.pricing.Rates;
-import org.example.validation.ValidationResult;
-import org.example.validation.Validator;
+import lt.fuelpricing.io.ConsoleInput;
+import lt.fuelpricing.io.CsvWriter;
+import lt.fuelpricing.io.ShipmentReader;
+import lt.fuelpricing.model.DateRangeSummary;
+import lt.fuelpricing.model.FuelOrder;
+import lt.fuelpricing.model.PricedOrder;
+import lt.fuelpricing.validation.ValidationResult;
+import lt.fuelpricing.pricing.DateRangeReport;
+import lt.fuelpricing.pricing.PriceCalculator;
+import lt.fuelpricing.pricing.Rates;
+import lt.fuelpricing.validation.Validator;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -22,9 +24,19 @@ import java.util.List;
 
 public class Main {
 
+    private static final Path SHIPMENTS_FILE = Path.of("shipments.json");
+    private static final Path OUTPUT_DIR = Path.of("output");
+    private static final Path TASK1_FILE = OUTPUT_DIR.resolve("task1.csv");
+    private static final Path TASK2_FILE = OUTPUT_DIR.resolve("task2.csv");
+    private static final Path BONUS1_FILE = OUTPUT_DIR.resolve("bonus1.csv");
+    private static final Path ERRORS_FILE = OUTPUT_DIR.resolve("errors.csv");
+
     public static void main(String[] args) {
         try {
             processShipments();
+        } catch (NoSuchFileException e) {
+            System.err.println("Error: Input file not found: " + e.getFile());
+            System.exit(1);
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
             System.exit(1);
@@ -32,14 +44,15 @@ public class Main {
     }
 
     private static void processShipments() throws IOException {
-        FileHandler files = new FileHandler();
+        deleteOldOutputs();
+
+        ShipmentReader reader = new ShipmentReader();
         Validator validator = new Validator();
         PriceCalculator calculator = new PriceCalculator();
         CsvWriter writer = new CsvWriter();
         ConsoleInput input = new ConsoleInput(System.in);
 
-        String json = files.read(Path.of("shipments.json"));
-        List<JsonNode> records = files.parse(json);
+        List<JsonNode> records = reader.read(SHIPMENTS_FILE);
 
         List<FuelOrder> orders = new ArrayList<>();
         List<ValidationResult> errors = new ArrayList<>();
@@ -55,8 +68,8 @@ public class Main {
 
         List<PricedOrder> task1 = price(orders, calculator, Rates.standard());
 
-        writer.writePrices(Path.of("output", "task1.csv"), task1);
-        writer.writeErrors(Path.of("output", "errors.csv"), errors);
+        writer.writePrices(TASK1_FILE, task1);
+        writer.writeErrors(ERRORS_FILE, errors);
 
         List<PricedOrder> task2 = runWhatIfPricing(orders, calculator, writer, input);
         if (task2 != null) {
@@ -64,22 +77,26 @@ public class Main {
         }
     }
 
+    private static void deleteOldOutputs() throws IOException {
+        for (Path file : List.of(TASK1_FILE, TASK2_FILE, BONUS1_FILE, ERRORS_FILE)) {
+            Files.deleteIfExists(file);
+        }
+    }
+
     private static List<PricedOrder> runWhatIfPricing(List<FuelOrder> orders, PriceCalculator calculator,
                                                       CsvWriter writer, ConsoleInput input) throws IOException {
-        BigDecimal vat = input.readNonNegativeNumber(
-                "Enter custom VAT rate for Private clients (%): ");
+        BigDecimal vat = input.readNonNegativeNumber("Enter custom VAT rate for Private clients (%): ");
         if (vat == null) {
             return null;
         }
 
-        BigDecimal excise = input.readNonNegativeNumber(
-                "Enter custom Excise rate for Gasoline: ");
+        BigDecimal excise = input.readNonNegativeNumber("Enter custom Excise rate for Gasoline: ");
         if (excise == null) {
             return null;
         }
 
         List<PricedOrder> task2 = price(orders, calculator, Rates.custom(vat, excise));
-        writer.writePrices(Path.of("output", "task2.csv"), task2);
+        writer.writePrices(TASK2_FILE, task2);
         return task2;
     }
 
@@ -96,11 +113,10 @@ public class Main {
         }
 
         DateRangeSummary summary = DateRangeReport.calculate(task2, start, end);
-        writer.writeDateRangeSummary(Path.of("output", "bonus1.csv"), summary);
+        writer.writeDateRangeSummary(BONUS1_FILE, summary);
     }
 
-    private static List<PricedOrder> price(List<FuelOrder> orders,
-                                           PriceCalculator calculator, Rates rates) {
+    private static List<PricedOrder> price(List<FuelOrder> orders, PriceCalculator calculator, Rates rates) {
         List<PricedOrder> result = new ArrayList<>();
         for (FuelOrder order : orders) {
             result.add(new PricedOrder(order.id(), order.date(), calculator.calculate(order, rates)));

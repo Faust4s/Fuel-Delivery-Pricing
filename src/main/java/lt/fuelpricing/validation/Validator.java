@@ -1,53 +1,50 @@
-package org.example.validation;
+package lt.fuelpricing.validation;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.example.model.ClientType;
-import org.example.model.FuelOrder;
-import org.example.model.FuelType;
+import lt.fuelpricing.model.ClientType;
+import lt.fuelpricing.model.FuelOrder;
+import lt.fuelpricing.model.FuelType;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
-import java.math.BigDecimal;
 
 public class Validator {
+
     private static final List<String> FIELDS =
             List.of("id", "type", "client", "date", "volume", "distance", "basePrice");
-
-    private static final DateTimeFormatter ISO = DateTimeFormatter
-            .ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
-
-    private static final DateTimeFormatter DMY = DateTimeFormatter
-            .ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     private final Set<String> seenIds = new HashSet<>();
 
     public ValidationResult validate(JsonNode node) {
-
         String id = hasValue(node, "id") ? node.get("id").asText() : null;
-        boolean duplicate = id != null && !seenIds.add(id);
+
+        if (id != null && !seenIds.add(id)) {
+            return error(id, ErrorCode.DUPLICATE_ID);
+        }
 
         for (String field : FIELDS) {
-            if (!hasValue(node, field))
+            if (!hasValue(node, field)) {
                 return error(id, ErrorCode.MISSING_FIELD);
+            }
         }
 
         FuelType type = FuelType.from(node.get("type").asText()).orElse(null);
-        if (type == null)
+        if (type == null) {
             return error(id, ErrorCode.UNKNOWN_TYPE);
+        }
 
         ClientType client = ClientType.from(node.get("client").asText()).orElse(null);
-        if (client == null)
+        if (client == null) {
             return error(id, ErrorCode.UNKNOWN_CLIENT);
+        }
 
-        LocalDate date = parseDate(node.get("date").asText()).orElse(null);
-        if (date == null)
+        LocalDate date = DateParser.parse(node.get("date").asText()).orElse(null);
+        if (date == null) {
             return error(id, ErrorCode.INVALID_DATE);
+        }
 
         BigDecimal volume = number(node.get("volume"));
         BigDecimal distance = number(node.get("distance"));
@@ -59,31 +56,18 @@ public class Validator {
             return error(id, ErrorCode.INVALID_VALUE);
         }
 
-        if (duplicate)
-            return error(id, ErrorCode.DUPLICATE_ID);
-
-        return new ValidationResult(id,
-                new FuelOrder(id, type, client, date, volume, distance, basePrice), null);
+        return new ValidationResult(id, new FuelOrder(id, type, client, date, volume, distance, basePrice), null);
     }
 
     private static boolean hasValue(JsonNode node, String field) {
         return node.has(field) && !node.get(field).isNull();
     }
 
-    private static BigDecimal number(JsonNode n) {
-        return n.isNumber() ? n.decimalValue() : null;
+    private static BigDecimal number(JsonNode node) {
+        return node.isNumber() ? node.decimalValue() : null;
     }
 
     private static ValidationResult error(String id, ErrorCode code) {
         return new ValidationResult(id, null, code);
-    }
-
-    public static Optional<LocalDate> parseDate(String text) {
-        for (DateTimeFormatter f : List.of(ISO, DMY)) {
-            try {
-                return Optional.of(LocalDate.parse(text.trim(), f));
-            } catch (DateTimeParseException ignored) { }
-        }
-        return Optional.empty();
     }
 }

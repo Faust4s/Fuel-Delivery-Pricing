@@ -1,7 +1,7 @@
-package org.example.pricing;
+package lt.fuelpricing.pricing;
 
-import org.example.model.DateRangeSummary;
-import org.example.model.PricedOrder;
+import lt.fuelpricing.model.DateRangeSummary;
+import lt.fuelpricing.model.PricedOrder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

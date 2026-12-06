@@ -1,7 +1,7 @@
-package org.example.pricing;
+package lt.fuelpricing.pricing;
 
-import org.example.model.FuelOrder;
-import org.example.model.PriceResult;
+import lt.fuelpricing.model.FuelOrder;
+import lt.fuelpricing.model.PriceResult;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,6 +26,7 @@ public class PriceCalculator {
 
         return new PriceResult(net, logistics, excise, vat, totalTax, grandTotal);
     }
+
     private static BigDecimal round(BigDecimal value) {
         return value.setScale(2, RoundingMode.HALF_UP);
     }

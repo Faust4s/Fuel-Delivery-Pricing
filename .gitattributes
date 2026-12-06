@@ -1,0 +1,4 @@
+# Keep the Maven Wrapper scripts runnable after a checkout on any OS.
+/mvnw text eol=lf
+*.cmd text eol=crlf
+*.sh text eol=lf

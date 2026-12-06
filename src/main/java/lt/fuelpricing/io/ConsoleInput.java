@@ -1,6 +1,6 @@
-package org.example.io;
+package lt.fuelpricing.io;
 
-import org.example.validation.Validator;
+import lt.fuelpricing.validation.DateParser;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -51,7 +51,7 @@ public class ConsoleInput {
                 return null;
             }
 
-            Optional<LocalDate> date = Validator.parseDate(line);
+            Optional<LocalDate> date = DateParser.parse(line);
             if (date.isEmpty()) {
                 System.out.println("Error: invalid date. Use YYYY-MM-DD or DD/MM/YYYY.");
             } else if (notBefore != null && date.get().isBefore(notBefore)) {

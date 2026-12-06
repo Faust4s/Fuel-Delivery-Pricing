@@ -1,9 +1,9 @@
-package org.example.io;
+package lt.fuelpricing.io;
 
-import org.example.model.DateRangeSummary;
-import org.example.model.PricedOrder;
-import org.example.model.PriceResult;
-import org.example.validation.ValidationResult;
+import lt.fuelpricing.model.DateRangeSummary;
+import lt.fuelpricing.model.PriceResult;
+import lt.fuelpricing.model.PricedOrder;
+import lt.fuelpricing.validation.ValidationResult;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -50,8 +50,7 @@ public class CsvWriter {
         List<String> lines = new ArrayList<>();
         lines.add(NAME);
         lines.add("ShipmentCount,MostExpensiveID,TotalVAT");
-        lines.add(result.count() + "," + result.mostExpensiveId() + ","
-                + result.totalVat().toPlainString());
+        lines.add(result.count() + "," + result.mostExpensiveId() + "," + money(result.totalVat()));
         write(file, lines);
     }
 
