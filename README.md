@@ -6,7 +6,7 @@ Put `shipments.json` in the project folder and run from that folder:
 
     ./mvnw -q compile exec:java
 
-On Windows: `mvnw.cmd -q compile exec:java`
+On Windows: `.\mvnw.cmd -q compile exec:java`
 
 Answers are read from standard input, one per line, in this order: Task 2 VAT, Task 2 excise, Bonus 1 start date, Bonus 1 end date. Invalid answers are rejected and asked again.
 
